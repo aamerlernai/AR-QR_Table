@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <title>عارض الواقع المعزز (AR)</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100vh;
+      width: 100vw;
+    }
+    model-viewer {
+      width: 100%;
+      height: 100%;
+    }
+    .instructions {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 10px;
+      background-color: rgba(255, 255, 255, 0.7);
+      border-radius: 8px;
+      font-family: sans-serif;
+      font-size: 14px;
+      direction: rtl;
+    }
+    .ar-button {
+        position: absolute;
+        bottom: 20px;
+        z-index: 10;
+        padding: 10px 20px;
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        font-family: sans-serif;
+    }
+    .ar-button:hover {
+        background-color: #45a049;
+    }
+    /* تنسيقات شريط التحميل */
+    .loading-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80%;
+      max-width: 400px;
+      height: 20px;
+      background-color: #ddd;
+      border-radius: 10px;
+      overflow: hidden;
+      z-index: 20; /* تأكد من أن الشريط يظهر فوق كل العناصر */
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+    .loading-bar {
+      height: 100%;
+      width: 0%;
+      background-color: #4CAF50;
+      transition: width 0.1s; /* لجعل الحركة سلسة */
+    }
+    .loading-text {
+      position: absolute;
+      width: 100%;
+      text-align: center;
+      line-height: 20px;
+      font-family: sans-serif;
+      color: #333;
+      font-size: 12px;
+    }
+    /* تنسيق صورة QR */
+    .qr-code-image {
+        position: absolute;
+        top: 100px; /* أسفل النص الإرشادي */
+        left: 10px;
+        width: 150px; /* تم تعديل العرض هنا */
+        height: 150px; /* تم تعديل الارتفاع هنا */
+        z-index: 10;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+  <!-- مكتبة model-viewer من جوجل لعرض المجسمات ثلاثية الأبعاد والواقع المعزز -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+</head>
+<body>
+  
+  <model-viewer 
+    id="ar-model"
+    src="https://raw.githubusercontent.com/aamerlernai/my-3d-models/58f7e962b95000ef94d1f158bc3ff3cd66c3d259/Table2023.glb" 
+    ar 
+    ar-modes="webxr scene-viewer quick-look" 
+    camera-controls 
+    touch-action="pan-y"
+  >
+  </model-viewer>
+
+  <button class="ar-button" onclick="activateAR()">
+    تفعيل الواقع المعزز
+  </button>
+
+  <div class="instructions">
+    <p>قم بمسح هذا الكود بعدسة هاتفك لعرض المجسم ثلاثي الأبعاد في الواقع المعزز.</p>
+  </div>
+
+  <img src="https://raw.githubusercontent.com/aamerlernai/my-3d-models/883dab7de4b0c6c8a8a5df9aa3b08c40d6876ee0/QR_%20Big.jpg" alt="QR Code" class="qr-code-image">
+  
+  <!-- شريط التحميل -->
+  <div class="loading-container" id="loading-container">
+    <div class="loading-bar" id="loading-bar"></div>
+    <div class="loading-text" id="loading-text">0%</div>
+  </div>
+
+  <script>
+    function activateAR() {
+      const modelViewer = document.getElementById('ar-model');
+      if (modelViewer) {
+        // التحقق من دعم المتصفح لوضع الواقع المعزز
+        if (modelViewer.canActivateAR) {
+            modelViewer.activateAR();
+        } else {
+            alert('متصفحك لا يدعم الواقع المعزز (WebAR). يرجى استخدام متصفح Chrome أو Safari.');
+        }
+      }
+    }
+
+    const modelViewer = document.getElementById('ar-model');
+    const loadingContainer = document.getElementById('loading-container');
+    const loadingBar = document.getElementById('loading-bar');
+    const loadingText = document.getElementById('loading-text');
+
+    // الاستماع لحدث تقدم التحميل
+    modelViewer.addEventListener('progress', (event) => {
+      const progress = event.detail.progress;
+      const percentage = Math.round(progress * 100);
+      loadingBar.style.width = `${percentage}%`;
+      loadingText.innerText = `${percentage}%`;
+    });
+
+    // الاستماع لحدث اكتمال التحميل
+    modelViewer.addEventListener('load', () => {
+      loadingContainer.style.display = 'none';
+    });
+  </script>
+
+</body>
+</html>
